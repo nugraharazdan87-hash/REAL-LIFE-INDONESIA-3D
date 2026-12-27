@@ -703,39 +703,35 @@ function animate(){
 
  if(cowFollowing){
 
-  const behind=new THREE.Vector3(
-   Math.sin(player.rotation.y),
-   0,
-   Math.cos(player.rotation.y)
-  );
-
-  const target=player.position.clone()
-   .sub(behind.multiplyScalar(2.7));
-
   const cowMove=new THREE.Vector3(
-   target.x-cow.position.x,
+   player.position.x-cow.position.x,
    0,
-   target.z-cow.position.z
+   player.position.z-cow.position.z
   );
 
   const cowDistance=cowMove.length();
 
-  if(cowDistance>.45){
+  // Sapi mendekati pemain sampai jarak aman.
+  if(cowDistance>2.3){
 
    cowMove.normalize();
 
    cow.position.addScaledVector(
     cowMove,
-    Math.min(3.2*dt,cowDistance)
+    Math.min(4.5*dt,cowDistance-2.3)
    );
 
+   // Sapi menghadap arah pemain.
    cow.rotation.y=Math.atan2(
-    cowMove.x,cowMove.z
+    cowMove.x,
+    cowMove.z
    );
   }
 
-  // Sampai padang rumput.
-  if(distanceXZ(cow.position,pasturePosition)<5.5){
+  // Sapi sampai di padang rumput.
+  if(
+   distanceXZ(cow.position,pasturePosition)<5.5
+  ){
 
    cowFollowing=false;
    cowGrazing=true;
@@ -746,7 +742,7 @@ function animate(){
    show("🌿 Sapi sedang merumput!");
   }
 
-  // Kembali ke kandang.
+  // Sapi kembali ke kandang.
   if(
    distanceXZ(cow.position,barnPosition)<3 &&
    cow.position.x<8.5

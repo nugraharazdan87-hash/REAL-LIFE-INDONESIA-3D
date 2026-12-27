@@ -361,18 +361,32 @@ function animate(){
  player.position.z=THREE.MathUtils.clamp(player.position.z,-40,45);
 
  // Kamera
- const target=new THREE.Vector3(
-  player.position.x,
-  firstPerson?2.05:1.5,
-  player.position.z
- );
+ if(firstPerson){
+  camera.position.set(
+    player.position.x,
+    2.15,
+    player.position.z + 0.1
+  );
 
- const offset=firstPerson?
-  new THREE.Vector3(0,0.1,-.1):
-  new THREE.Vector3(0,5,-8);
+  camera.lookAt(
+    player.position.x,
+    2.05,
+    player.position.z - 5
+  );
 
- camera.position.lerp(target.clone().add(offset),.09);
- camera.lookAt(target);
+}else{
+  camera.position.set(
+    player.position.x,
+    6.5,
+    player.position.z - 8
+  );
+
+  camera.lookAt(
+    player.position.x,
+    1.5,
+    player.position.z
+  );
+}
 
  renderer.render(scene,camera);
 }

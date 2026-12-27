@@ -666,8 +666,8 @@ function animate(){
 
  const movement=new THREE.Vector3();
 
- movement.addScaledVector(forward,-inputY);
- movement.addScaledVector(right,inputX);
+movement.addScaledVector(forward,inputY);
+movement.addScaledVector(right,-inputX);
 
  if(movement.length()>1)movement.normalize();
 

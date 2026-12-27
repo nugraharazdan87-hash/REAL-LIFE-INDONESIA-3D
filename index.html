@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#7da86b">
+  <title>REAL LIFE INDONESIA 3D</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <div id="game"></div>
+  <div class="topbar">
+    <div class="brand"><span class="brand-mark">🌾</span><div><b>REAL LIFE INDONESIA 3D</b><small>KEHIDUPAN DESA • SIMULATOR</small></div></div>
+    <div class="stats">
+      <div><small>LEVEL</small><b id="level">1</b></div>
+      <div><small>UANG</small><b id="money">Rp50.000</b></div>
+      <div><small>XP</small><b id="xp">0 / 100</b></div>
+    </div>
+  </div>
+
+  <section class="mission-card">
+    <div class="mission-head"><span>📋 MISI SAAT INI</span><span id="missionLevel">LEVEL 1</span></div>
+    <b id="missionTitle">Kenali lingkungan desa</b>
+    <p id="missionDesc">Jelajahi area sekitar rumah dan kandang.</p>
+    <div class="progress"><i id="progressBar"></i></div>
+    <small id="missionProgress">0 / 1 selesai</small>
+  </section>
+
+  <div class="toast" id="toast">Selamat datang di desa!</div>
+  <div class="bottom-hint" id="hint">Gunakan joystick untuk bergerak • Seret layar untuk memutar kamera</div>
+
+  <div class="joystick-area" id="stickArea"><div class="stick-base"><div class="stick-knob" id="stickKnob"></div></div></div>
+  <div class="actions">
+    <button id="cameraBtn" class="action secondary">📷<span>KAMERA</span></button>
+    <button id="runBtn" class="action secondary">🏃<span>LARI</span></button>
+    <button id="interactBtn" class="action primary">✋<span>INTERAKSI</span></button>
+  </div>
+
+  <div class="help-panel" id="helpPanel">
+    <button id="closeHelp" aria-label="Tutup">×</button>
+    <b>Selamat datang, Petani!</b>
+    <p>Jelajahi desa, dekati sapi lalu tekan INTERAKSI untuk memanggil atau menghentikannya. Selesaikan misi untuk mendapat XP dan uang. Ada 100 level progres.</p>
+    <small>Versi awal: dunia dan misi dasar bisa dimainkan. Level berikutnya membuka target misi secara bertahap.</small>
+  </div>
+  <button class="help-button" id="helpBtn">?</button>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

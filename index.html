@@ -288,6 +288,27 @@ tree(-30,-27);
 box(scene,6,.9,-5,5,1.8,4,wood);
 box(scene,6,1.9,-5,5.5,.25,4.5,roof);
 
+
+ // =================================
+// PADANG RUMPUT MISI 001
+// =================================
+
+const pasture=new THREE.Mesh(
+ new THREE.CircleGeometry(7,24),
+ material(0x78a94a)
+);
+
+pasture.rotation.x=-Math.PI/2;
+pasture.position.set(24,0.015,18);
+scene.add(pasture);
+
+// Penanda padang rumput
+const pastureSign=box(
+ scene,24,1,11,2.5,1.8,.15,wood
+);
+
+show("Padang rumput tersedia!");
+ 
 // =================================
 // SAPI
 // =================================
@@ -307,6 +328,24 @@ for(const x of [-.6,.6]){
 }
 
 box(cow,0,1.3,-1.35,.1,.9,.1,dark);
+
+// =================================
+// SISTEM MISI MENGGEMBALA
+// =================================
+
+let cowFollowing=false;
+let cowGrazing=false;
+let missionCompleted=false;
+
+const pasturePosition=new THREE.Vector3(24,0,18);
+const barnPosition=new THREE.Vector3(6,0,-5);
+
+function distanceBetween(a,b){
+ return Math.hypot(
+  a.x-b.x,
+  a.z-b.z
+ );
+}
 
 // =================================
 // KARAKTER PEMAIN
@@ -456,12 +495,33 @@ function show(text){
 // =================================
 
 document.getElementById("interact").onclick=()=>{
- const distance=player.position.distanceTo(cow.position);
 
- if(distance<5){
-  show("🐄 Sapi milikmu! Jaga dan beri makan setiap hari.");
- }else{
-  show("Dekati sapi atau objek untuk berinteraksi.");
+ const distance=distanceBetween(
+  player.position,
+  cow.position
+ );
+
+ if(distance>5){
+  show("Dekati sapi terlebih dahulu!");
+  return;
+ }
+
+ if(!cowFollowing && !cowGrazing && !missionCompleted){
+
+  cowFollowing=true;
+  show("🐄 Sapi mulai mengikuti kamu!");
+
+ }else if(cowGrazing){
+
+  cowGrazing=false;
+  cowFollowing=true;
+
+  show("🐄 Ayo bawa sapi kembali ke kandang!");
+
+ }else if(cowFollowing){
+
+  cowFollowing=false;
+  show("Sapi berhenti mengikuti.");
  }
 };
 
@@ -519,6 +579,70 @@ function animate(){
   );
  }
 
+// =================================
+// GERAKAN SAPI MENGIKUTI PEMAIN
+// =================================
+
+if(cowFollowing){
+
+ const forward=new THREE.Vector3(
+  Math.sin(player.rotation.y),
+  0,
+  Math.cos(player.rotation.y)
+ );
+
+ const targetPosition=player.position.clone()
+  .sub(forward.multiplyScalar(2.5));
+
+ const cowDirection=new THREE.Vector3(
+  targetPosition.x-cow.position.x,
+  0,
+  targetPosition.z-cow.position.z
+ );
+
+ const cowDistance=cowDirection.length();
+
+ if(cowDistance>0.5){
+
+  cowDirection.normalize();
+
+  cow.position.addScaledVector(
+   cowDirection,
+   Math.min(3*dt,cowDistance)
+  );
+
+  cow.rotation.y=Math.atan2(
+   cowDirection.x,
+   cowDirection.z
+  );
+ }
+}
+
+// SAPI SAMPAI DI PADANG RUMPUT
+if(
+ cowFollowing &&
+ distanceBetween(cow.position,pasturePosition)<6
+){
+
+ cowFollowing=false;
+ cowGrazing=true;
+
+ show("🌿 Sapi sedang merumput!");
+}
+
+// SAPI KEMBALI KE KANDANG
+if(
+ cowFollowing &&
+ distanceBetween(cow.position,barnPosition)<3
+){
+
+ cowFollowing=false;
+ cowGrazing=false;
+ missionCompleted=true;
+
+ show("🏆 MISI 001 SELESAI! Sapi kembali ke kandang!");
+}
+ 
  // Batas area desa.
  player.position.x=THREE.MathUtils.clamp(
   player.position.x,-45,45

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>REAL LIFE INDONESIA 3D</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;font-family:Arial;background:#87b9dc}
+#game{position:fixed;inset:0}
+#hud{
+ position:fixed;top:12px;left:12px;right:12px;
+ display:flex;justify-content:space-between;
+ color:white;pointer-events:none;gap:8px
+}
+.panel{
+ background:#172d24d9;padding:10px 13px;
+ border-radius:12px;font-size:12px;
+ border:1px solid #ffffff40
+}
+#controls{
+ position:fixed;bottom:22px;left:18px;right:18px;
+ display:flex;justify-content:space-between;
+ align-items:end;pointer-events:none
+}
+#stick{
+ width:112px;height:112px;border-radius:50%;
+ background:#ffffff35;border:2px solid #ffffff90;
+ position:relative;pointer-events:auto;touch-action:none
+}
+#knob{
+ width:45px;height:45px;border-radius:50%;
+ background:#ffffffd9;position:absolute;
+ left:31px;top:31px;box-shadow:0 2px 8px #3338
+}
+.actions{display:flex;flex-direction:column;gap:9px;align-items:end}
+button{
+ border:0;border-radius:12px;padding:12px 15px;
+ background:#244d31;color:white;font-weight:bold;
+ font-size:12px;box-shadow:0 3px 8px #0005;
+ touch-action:manipulation
+}
+button:active{background:#397a49}
+#message{
+ position:fixed;bottom:155px;left:50%;
+ transform:translateX(-50%);
+ background:#14291fe8;color:white;
+ padding:10px 16px;border-radius:12px;
+ font-size:12px;white-space:nowrap;
+ display:none
+}
+</style>
+</head>
+
+<body>
+<div id="game"></div>
+
+<div id="hud">
+ <div class="panel">
+  <b>🌾 REAL LIFE INDONESIA 3D</b><br>
+  Desa Awal · Level 1
+ </div>
+ <div class="panel">
+  💰 Rp 50.000<br>
+  🐄 Sapi: 1 ekor
+ </div>
+</div>
+
+<div id="message"></div>
+
+<div id="controls">
+ <div id="stick"><div id="knob"></div></div>
+ <div class="actions">
+  <button id="camera">📷 GANTI KAMERA</button>
+  <button id="interact">🤝 INTERAKSI</button>
+  <button id="run">🏃 LARI: OFF</button>
+ </div>
+</div>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+ }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x91c8e9);
+scene.fog = new THREE.Fog(0x91c8e9,35,115);
+
+const camera = new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,0.1,180
+);
+
+const renderer = new THREE.WebGLRenderer({
+ antialias:false,
+ powerPreference:"low-power"
+});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=false;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.getElementById("game").appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xd9efff,0x526b38,2));
+
+const sun=new THREE.DirectionalLight(0xfff0cf,2.2);
+sun.position.set(-20,35,15);
+scene.add(sun);
+
+function material(color){
+ return new THREE.MeshStandardMaterial({color,roughness:1});
+}
+
+const green=material(0x598b3c);
+const earth=material(0x80603d);
+const wood=material(0x98623b);
+const roof=material(0x813d2c);
+const white=material(0xe5e0d0);
+const dark=material(0x292b28);
+const water=material(0x679da0);
+const leaf=material(0x397b35);
+
+function box(parent,x,y,z,w,h,d,mat){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z);
+ parent.add(m);
+ return m;
+}
+
+// TANAH DESA
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(180,180),green
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-0.12;
+scene.add(ground);
+
+// JALAN TANAH
+box(scene,0,0,-9,110,0.12,5,earth);
+
+// SAWAH
+function makeField(x,z){
+ box(scene,x,0.02,z,15,0.12,12,earth);
+ box(scene,x,0.09,z,14.3,0.04,11.3,water);
+
+ // Barisan tanaman padi
+ for(let i=0;i<9;i++){
+  for(let j=0;j<13;j++){
+   const plant=new THREE.Group();
+   plant.position.set(
+    x-6.5+j*1.08,0.12,z-5+i*1.2
+   );
+   const stem=new THREE.Mesh(
+    new THREE.CylinderGeometry(.025,.04,.55,5),
+    material(0x438b37)
+   );
+   stem.position.y=.27;
+   plant.add(stem);
+   for(let a=0;a<3;a++){
+    const blade=new THREE.Mesh(
+     new THREE.ConeGeometry(.07,.48,4),
+     material(0x79a83c)
+    );
+    blade.position.set((a-1)*.07,.43,0);
+    blade.rotation.z=(a-1)*-.4;
+    plant.add(blade);
+   }
+   scene.add(plant);
+  }
+ }
+}
+makeField(-16,5);
+makeField(16,5);
+
+// RUMAH DESA
+const house=new THREE.Group();
+house.position.set(-4,0,-4);
+scene.add(house);
+
+box(house,0,1.4,0,6,2.8,5,wood);
+box(house,0,3.15,0,7,0.35,6,roof);
+
+const roofLeft=box(house,-1.7,3.65,0,3.7,.25,6,roof);
+roofLeft.rotation.z=-.45;
+const roofRight=box(house,1.7,3.65,0,3.7,.25,6,roof);
+roofRight.rotation.z=.45;
+
+box(house,0,1,2.52,1,2,0.12,dark);
+box(house,-2.1,1.7,2.56,1,.8,.1,white);
+box(house,2.1,1.7,2.56,1,.8,.1,white);
+
+// POHON DESA
+function tree(x,z){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.22,.35,3,7),wood
+ );
+ trunk.position.y=1.5;
+ g.add(trunk);
+
+ for(let i=0;i<4;i++){
+  const crown=new THREE.Mesh(
+   new THREE.SphereGeometry(1.45,7,6),leaf
+  );
+  crown.position.set(
+   (i%2-.5)*1.1,3.1+Math.floor(i/2)*.6,
+   (i<2?-.4:.4)
+  );
+  g.add(crown);
+ }
+ scene.add(g);
+}
+tree(-17,-12);
+tree(18,-15);
+tree(27,3);
+tree(-28,4);
+tree(30,-28);
+tree(-30,-27);
+
+// KANDANG
+box(scene,6,.9,-5,5,1.8,4,wood);
+box(scene,6,1.9,-5,5.5,.25,4.5,roof);
+
+// SAPI
+const cow=new THREE.Group();
+cow.position.set(6,0,-5);
+scene.add(cow);
+
+box(cow,0,1,0,1.8,.9,2.5,white);
+box(cow,0,1.55,1.15,.75,.75,.75,white);
+box(cow,0,1.9,1.48,.6,.12,.25,dark);
+
+for(const x of [-.6,.6]){
+ for(const z of [-.8,.8]){
+  box(cow,x,.43,z,.17,.85,.17,dark);
+ }
+}
+box(cow,0,1.3,-1.35,.1,.9,.1,dark);
+
+// KARAKTER PEMAIN
+const player=new THREE.Group();
+scene.add(player);
+player.position.set(0,0,4);
+
+const body=box(player,0,1.1,0,.7,1,.4,
+ material(0x315b9a));
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(.3,10,8),
+ material(0xd6a27d)
+);
+head.position.y=1.85;
+player.add(head);
+box(player,0,2.18,0,.7,.15,.7,roof);
+
+for(const x of [-.22,.22]){
+ box(player,x,.35,0,.19,.7,.22,dark);
+}
+
+// KONTROL
+let moveX=0,moveZ=0;
+let running=false;
+let firstPerson=false;
+
+const stick=document.getElementById("stick");
+const knob=document.getElementById("knob");
+
+function resetStick(){
+ moveX=0;moveZ=0;
+ knob.style.left="31px";
+ knob.style.top="31px";
+}
+stick.addEventListener("pointerdown",e=>{
+ stick.setPointerCapture(e.pointerId);
+ updateStick(e);
+});
+stick.addEventListener("pointermove",e=>{
+ if(stick.hasPointerCapture(e.pointerId)) updateStick(e);
+});
+stick.addEventListener("pointerup",resetStick);
+stick.addEventListener("pointercancel",resetStick);
+
+function updateStick(e){
+ const r=stick.getBoundingClientRect();
+ let x=e.clientX-r.left-r.width/2;
+ let y=e.clientY-r.top-r.height/2;
+ const length=Math.hypot(x,y);
+ if(length>35){x=x/length*35;y=y/length*35}
+ moveX=x/35;
+ moveZ=y/35;
+ knob.style.left=(31+x)+"px";
+ knob.style.top=(31+y)+"px";
+}
+
+document.getElementById("camera").onclick=()=>{
+ firstPerson=!firstPerson;
+ player.children.forEach(o=>o.visible=!firstPerson);
+ show(firstPerson?"Kamera First Person":"Kamera Third Person");
+};
+
+document.getElementById("run").onclick=()=>{
+ running=!running;
+ document.getElementById("run").textContent=
+ running?"🏃 LARI: ON":"🏃 LARI: OFF";
+};
+
+function show(text){
+ const el=document.getElementById("message");
+ el.textContent=text;
+ el.style.display="block";
+ clearTimeout(window.msgTimer);
+ window.msgTimer=setTimeout(()=>el.style.display="none",2500);
+}
+
+document.getElementById("interact").onclick=()=>{
+ const distance=player.position.distanceTo(cow.position);
+ if(distance<5){
+  show("🐄 Sapi milikmu! Jaga dan beri makan setiap hari.");
+ }else{
+  show("Dekati sapi atau objek untuk berinteraksi.");
+ }
+};
+
+// KEYBOARD
+const keys={};
+window.addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+// ANIMASI
+const clock=new THREE.Clock();
+const direction=new THREE.Vector3();
+
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+
+ let x=moveX;
+ let z=moveZ;
+
+ if(keys.w||keys.arrowup)z-=1;
+ if(keys.s||keys.arrowdown)z+=1;
+ if(keys.a||keys.arrowleft)x-=1;
+ if(keys.d||keys.arrowright)x+=1;
+
+ direction.set(x,0,z);
+ if(direction.length()>1)direction.normalize();
+
+ const speed=running?8:4;
+ if(direction.length()>.05){
+  player.position.addScaledVector(direction,speed*dt);
+  player.rotation.y=Math.atan2(direction.x,direction.z);
+ }
+
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-45,45);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-40,45);
+
+ // Kamera
+ const target=new THREE.Vector3(
+  player.position.x,
+  firstPerson?2.05:1.5,
+  player.position.z
+ );
+
+ const offset=firstPerson?
+  new THREE.Vector3(0,0.1,-.1):
+  new THREE.Vector3(0,5,-8);
+
+ camera.position.lerp(target.clone().add(offset),.09);
+ camera.lookAt(target);
+
+ renderer.render(scene,camera);
+}
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+
+animate();
+</script>
+</body>
+</html>
